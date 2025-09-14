@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Railway Management System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+        .header {
+            background: rgba(26, 115, 232, 0.95);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header h1, .header p {
+            margin: 0;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            display: none;
+        }
+        .active {
+            display: block !important;
+        }
+        .nav {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        .nav a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: #1a73e8;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+        .nav a:hover {
+            background: #e8f0fe;
+        }
+        input, select, button {
+            padding: 10px;
+            margin: 8px 0;
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #0d47a1;
+        }
+        .login-btn {
+            background: #1a73e8 !important;
+            color: white !important;
+            margin-top: 20px;
+        }
+        .login-btn:hover {
+            background: #0d47a1 !important;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: #f2f2f2;
+            color: #333;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        .logout-btn {
+            background: #d32f2f !important;
+        }
+        .logout-btn:hover {
+            background: #b71c1c !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header" id="header">
+        <h1>Railway Management System</h1>
+        <p id="welcome-text">Welcome to the Railway Portal</p>
+    </div>
+
+    <!-- Navigation (User Menu) -->
+    <div class="nav" id="nav" style="display: none;">
+        <a href="#" onclick="showPage('user-dashboard')">Dashboard</a>
+        <a href="#" onclick="showPage('destinations')">Destinations</a>
+        <a href="#" onclick="showPage('tickets')">Buy Ticket</a>
+        <a href="#" onclick="showPage('user-profile')">Profile</a>
+        <a href="#" onclick="showPage('user-help')">Help</a>
+        <!-- Move logout button below everything -->
+        <div style="margin-top: 40px;">
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- User Profile Page -->
+    <div id="user-profile" class="container">
+        <h2>Your Profile</h2>
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <label for="profile-pic-input" style="cursor:pointer;">
+                <img id="profile-picture"
+                    src="https://via.placeholder.com/120x120?text=No+Image"
+                    alt="Profile Picture"
+                    style="width:120px;height:120px;border-radius:12px;object-fit:cover;border:2px solid #1a73e8;margin-bottom:10px;display:block;" />
+            </label>
+            <input type="file" id="profile-pic-input" accept="image/png,image/jpeg,image/jpg,image/webp"
+                style="display:none;" />
+            <small style="margin-top:10px;">Click the picture to change.<br>Accepted formats: PNG, JPG, JPEG, WEBP</small>
+        </div>
+        <p><strong>Username:</strong> <span id="profile-username"></span></p>
+        <p><strong>Email:</strong> <span id="profile-email"></span></p>
+        <p><strong>Name:</strong> <span id="profile-name"></span></p>
+        <button onclick="showPage('user-dashboard')">Back to Dashboard</button>
+    </div>
+
+    <!-- User Help Page -->
+    <div id="user-help" class="container">
+        <h2>Help & Support</h2>
+        <p>For ticket issues, route info, or payment help, contact support@railway.com or call 0800-123-456.</p>
+        <button onclick="showPage('user-dashboard')">Back to Dashboard</button>
+    </div>
+
+    <!-- Admin Navigation (Admin Menu) -->
+    <div class="nav" id="admin-nav" style="display: none;">
+        <a href="#" onclick="showPage('admin-dashboard')">Admin Dashboard</a>
+        <a href="#" onclick="showPage('admin-destinations')">Manage Destinations</a>
+        <a href="#" onclick="showPage('admin-tickets')">View Tickets</a>
+        <a href="#" onclick="showPage('admin-users')">Manage Users</a>
+        <a href="#" onclick="showPage('admin-help')">Help</a>
+        <!-- Move logout button below everything -->
+        <div style="margin-top: 40px;">
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- Admin Users Page -->
+    <div id="admin-users" class="container">
+        <h2>Manage Users</h2>
+        <p>Admin can view, edit, or delete user accounts here.</p>
+        <table id="admin-users-table">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Username</th>
+                <th>Registration Date</th>
+                <th>Action</th>
+            </tr>
+            <!-- User rows will be dynamically inserted here -->
+        </table>
+        <button onclick="showPage('admin-dashboard')">Back to Dashboard</button>
+    </div>
+
+    <!-- Admin Help Page -->
+    <div id="admin-help" class="container">
+        <h2>Admin Help & Support</h2>
+        <p>For system issues, contact admin-support@railway.com or call 0800-ADMIN-HELP.</p>
+        <button onclick="showPage('admin-dashboard')">Back to Dashboard</button>
+    </div>
+
+    <!-- Login Page -->
+    <div id="login-page" class="container active">
+        <h2>User Login</h2>
+        <form onsubmit="login(event, 'user')">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="Enter username" required />
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter password" required />
+            <button type="submit" class="login-btn">Login as User</button>
+        </form>
+        <p><a href="#" onclick="showPage('admin-login')">Login as Admin</a></p>
+        <p><a href="#" onclick="showPage('register-page')">Register as New Customer</a></p>
+    </div>
+
+    <!-- Admin Login Page -->
+    <div id="admin-login" class="container">
+        <h2>Admin Login</h2>
+        <form onsubmit="login(event, 'admin')">
+            <label>Admin Username</label>
+            <input type="text" id="admin-username" placeholder="Enter admin username" required />
+            <label>Admin Password</label>
+            <input type="password" id="admin-password" placeholder="Enter password" required />
+            <button type="submit">Login as Admin</button>
+        </form>
+        <p><a href="#" onclick="showPage('login-page')">← Back to User Login</a></p>
+    </div>
+
+    <!-- Registration Page -->
+    <div id="register-page" class="container">
+        <h2>Register as a New Customer</h2>
+        <form id="register-form" onsubmit="registerUser(event)">
+            <label>Full Name</label>
+            <input type="text" id="reg-name" required />
+
+            <label>Email</label>
+            <input type="email" id="reg-email" required />
+
+            <label>Username</label>
+            <input type="text" id="reg-username" required />
+
+            <label>Password</label>
+            <input type="password" id="reg-password" required />
+
+            <button type="submit">Register</button>
+        </form>
+        <p>Already have an account? <a href="#" onclick="showPage('login-page')">Login here</a></p>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="user-dashboard" class="container">
+        <h2>Your Booked Tickets</h2>
+        <table>
+            <tr>
+                <th>Route</th>
+                <th>Departure</th>
+                <th>Arrival</th>
+                <th>Fare</th>
+                <th>Seat</th>
+                <th>Status</th>
+            </tr>
+            <!-- Ticket rows will be dynamically inserted here -->
+        </table>
+    </div>
+
+    <!-- Destinations Page -->
+    <div id="destinations" class="container">
+        <h2>Available Train Routes</h2>
+        <table>
+            <tr>
+                <th>Train Name</th>
+                <th>Source</th>
+                <th>Destination</th>
+                <th>Departure</th>
+                <th>Arrival</th>
+                <th>Fare</th>
+                <th>Action</th>
+            </tr>
+            <tr>
+                <td>Accra Express</td>
+                <td>Accra</td>
+                <td>Kumasi</td>
+                <td>07:00 AM</td>
+                <td>11:00 AM</td>
+                <td>GHS 80</td>
+                <td><button onclick="alert('Ticket booked!')">Book Now</button></td>
+            </tr>
+            <tr>
+                <td>Kumasi Star</td>
+                <td>Kumasi</td>
+                <td>Bolga</td>
+                <td>09:00 AM</td>
+                <td>02:00 PM</td>
+                <td>GHS 100</td>
+                <td><button onclick="alert('Ticket booked!')">Book Now</button></td>
+            </tr>
+            <tr>
+                <td>Bolga Link</td>
+                <td>Bolga</td>
+                <td>Tamale</td>
+                <td>01:00 PM</td>
+                <td>03:30 PM</td>
+                <td>GHS 70</td>
+                <td><button onclick="alert('Ticket booked!')">Book Now</button></td>
+            </tr>
+            <tr>
+                <td>Tamale Flyer</td>
+                <td>Tamale</td>
+                <td>Accra</td>
+                <td>05:00 PM</td>
+                <td>11:00 PM</td>
+                <td>GHS 110</td>
+                <td><button onclick="alert('Ticket booked!')">Book Now</button></td>
+            </tr>
+            <tr>
+                <td>Kumasi Direct</td>
+                <td>Kumasi</td>
+                <td>Tamale</td>
+                <td>06:30 AM</td>
+                <td>12:00 PM</td>
+                <td>GHS 90</td>
+                <td><button onclick="alert('Ticket booked!')">Book Now</button></td>
+            </tr>
+            <tr>
+                <td>Bolga Express</td>
+                <td>Bolga</td>
+                <td>Accra</td>
+                <td>08:00 AM</td>
+                <td>04:00 PM</td>
+                <td>GHS 120</td>
+                <td><button onclick="alert('Ticket booked!')">Book Now</button></td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Buy Ticket Page -->
+    <div id="tickets" class="container">
+        <h2>Buy a New Ticket</h2>
+        <form onsubmit="bookTicket(event)">
+            <label>Full Name</label>
+            <input type="text" required />
+
+            <label>Email</label>
+            <input type="email" required />
+
+            <label>Source</label>
+            <select id="source" required>
+                <option value="">-- Select Source --</option>
+                <option value="Accra">Accra</option>
+                <option value="Kumasi">Kumasi</option>
+                <option value="Bolga">Bolga</option>
+                <option value="Tamale">Tamale</option>
+            </select>
+
+            <label>Destination</label>
+            <select id="destination" required>
+                <option value="">-- Select Destination --</option>
+                <option value="Kumasi">Kumasi</option>
+                <option value="Accra">Accra</option>
+                <option value="Tamale">Tamale</option>
+                <option value="Bolga">Bolga</option>
+            </select>
+
+            <label>Date of Journey</label>
+            <input type="date" required />
+
+            <label>Seat Type</label>
+            <select id="seat-type" required>
+                <option value="General">General</option>
+                <option value="VIP">VIP</option>
+                <option value="VVIP">VVIP</option>
+            </select>
+
+            <label>Class</label>
+            <select id="travel-class">
+                <option value="General">General</option>
+                <option value="Sleeper">Sleeper</option>
+                <option value="AC">AC</option>
+            </select>
+
+            <label>Fare (GHS)</label>
+            <input type="text" id="fare" readonly />
+
+            <label>Payment Method</label>
+            <select id="payment-method" required>
+                <option value="">-- Select Payment Method --</option>
+                <option value="credit">Credit Card</option>
+                <option value="debit">Debit Card</option>
+                <option value="upi">UPI</option>
+                <option value="mobilemoney">Mobile Money</option>
+            </select>
+
+            <div id="payment-details"></div>
+
+            <button type="submit">Confirm Booking & Pay</button>
+        </form>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="container">
+        <h2>Admin: All Users</h2>
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Username</th>
+                <th>Registration Date</th>
+            </tr>
+            <!-- No user rows; will be dynamically inserted if needed -->
+        </table>
+
+        <h2>All Tickets</h2>
+        <table>
+            <tr>
+                <th>Ticket ID</th>
+                <th>User</th>
+                <th>Route</th>
+                <th>Seat</th>
+                <th>Fare</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            <tr>
+                <td>101</td>
+                <td>John Doe</td>
+                <td>Delhi → Mumbai</td>
+                <td>32B</td>
+                <td>₹1200</td>
+                <td>Active</td>
+                <td><button onclick="alert('Ticket cancelled!')">Cancel</button></td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Manage Destinations (Admin) -->
+    <div id="admin-destinations" class="container">
+        <h2>Manage Train Routes</h2>
+        <p><strong>Note:</strong> You can add, edit, or delete routes below.</p>
+        <form id="add-route-form" onsubmit="addRoute(event)">
+            <label>Train Name</label>
+            <input type="text" id="train-name" required />
+            <label>Source</label>
+            <select id="route-source" required>
+                <option value="">-- Select Source --</option>
+                <option value="Accra">Accra</option>
+                <option value="Kumasi">Kumasi</option>
+                <option value="Bolga">Bolga</option>
+                <option value="Tamale">Tamale</option>
+            </select>
+            <label>Destination</label>
+            <select id="route-destination" required>
+                <option value="">-- Select Destination --</option>
+                <option value="Accra">Accra</option>
+                <option value="Kumasi">Kumasi</option>
+                <option value="Bolga">Bolga</option>
+                <option value="Tamale">Tamale</option>
+            </select>
+            <label>Departure</label>
+            <input type="time" id="route-departure" required />
+            <label>Arrival</label>
+            <input type="time" id="route-arrival" required />
+            <label>Fare (GHS)</label>
+            <input type="number" id="route-fare" required min="0" />
+            <button type="submit">Add Route</button>
+        </form>
+        <table id="routes-table">
+            <tr>
+                <th>Train Name</th>
+                <th>Source</th>
+                <th>Destination</th>
+                <th>Departure</th>
+                <th>Arrival</th>
+                <th>Fare</th>
+                <th>Action</th>
+            </tr>
+            <!-- Route rows will be dynamically inserted here -->
+        </table>
+    </div>
+
+    <!-- View All Tickets (Admin) -->
+    <div id="admin-tickets" class="container">
+        <h2>Admin: All Tickets</h2>
+        <table id="admin-tickets-table">
+            <tr>
+                <th>Ticket ID</th>
+                <th>User</th>
+                <th>Route</th>
+                <th>Seat</th>
+                <th>Fare</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            <!-- Ticket rows will be dynamically inserted here -->
+        </table>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Railway Management System © 2025 | Prototype for Educational Use</p>
+    </div>
+
+    <!-- Login Page (moved below everything) -->
+    <div id="login-page" class="container active">
+        <h2>User Login</h2>
+        <form onsubmit="login(event, 'user')">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="Enter username" required />
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter password" required />
+            <button type="submit" class="login-btn">Login as User</button>
+        </form>
+        <p><a href="#" onclick="showPage('admin-login')">Login as Admin</a></p>
+        <p><a href="#" onclick="showPage('register-page')">Register as New Customer</a></p>
+    </div>
+
+    <script>
+        // Pricing table for routes and class
+        const pricing = {
+            "Accra-Kumasi": { General: 80, Sleeper: 100, AC: 150 },
+            "Accra-Bolga": { General: 120, Sleeper: 150, AC: 200 },
+            "Accra-Tamale": { General: 110, Sleeper: 140, AC: 190 },
+            "Kumasi-Accra": { General: 80, Sleeper: 100, AC: 150 },
+            "Kumasi-Bolga": { General: 100, Sleeper: 130, AC: 180 },
+            "Kumasi-Tamale": { General: 90, Sleeper: 120, AC: 170 },
+            "Bolga-Accra": { General: 120, Sleeper: 150, AC: 200 },
+            "Bolga-Kumasi": { General: 100, Sleeper: 130, AC: 180 },
+            "Bolga-Tamale": { General: 70, Sleeper: 90, AC: 130 },
+            "Tamale-Accra": { General: 110, Sleeper: 140, AC: 190 },
+            "Tamale-Kumasi": { General: 90, Sleeper: 120, AC: 170 },
+            "Tamale-Bolga": { General: 70, Sleeper: 90, AC: 130 }
+        };
+
+        // Store bookings (start with empty array)
+        let bookings = [];
+
+        // Store users (for demo, not persistent)
+        let users = [];
+        let currentUser = null; // Track logged-in user
+
+        // Profile picture logic (click image to change)
+        document.getElementById('profile-picture').onclick = function() {
+            document.getElementById('profile-pic-input').click();
+        };
+        document.getElementById('profile-pic-input').onchange = function(event) {
+            const input = event.target;
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert("Invalid format! Please upload a PNG, JPG, JPEG, or WEBP image.");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('profile-picture').src = e.target.result;
+                    if (currentUser) {
+                        currentUser.profilePic = e.target.result;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        // Registration function (auto-login and fill profile)
+        function registerUser(event) {
+            event.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+
+            // Simple check for existing username
+            if (users.some(u => u.username === username)) {
+                alert("Username already exists. Please choose another.");
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                username,
+                password,
+                registrationDate: new Date().toLocaleDateString()
+            };
+            users.push(newUser);
+
+            // Auto-login after registration
+            currentUser = newUser;
+            document.getElementById('welcome-text').textContent = `Welcome, ${username}!`;
+            document.getElementById('nav').style.display = 'block';
+            document.getElementById('admin-nav').style.display = 'none';
+            document.getElementById('header').style.display = 'block';
+            showPage('user-dashboard');
+            document.getElementById('register-form').reset();
+        }
+
+        // Update login to set currentUser and fill profile
+        function login(event, type) {
+            event.preventDefault();
+            if (type === 'user') {
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                const user = users.find(u => u.username === username && u.password === password);
+                if (!user) {
+                    alert("Invalid username or password.");
+                    return;
+                }
+                currentUser = user;
+                document.getElementById('welcome-text').textContent = `Welcome, ${username}!`;
+                showPage('user-dashboard');
+                document.getElementById('nav').style.display = 'block';
+                document.getElementById('admin-nav').style.display = 'none';
+                document.getElementById('header').style.display = 'block';
+            } else if (type === 'admin') {
+                const adminUser = document.getElementById('admin-username').value;
+                document.getElementById('welcome-text').textContent = `Admin Panel: ${adminUser}`;
+                showPage('admin-dashboard');
+                document.getElementById('nav').style.display = 'none';
+                document.getElementById('admin-nav').style.display = 'block';
+                document.getElementById('header').style.display = 'block';
+            }
+        }
+
+        // Fill user profile info on profile page
+        function fillUserProfile() {
+            if (currentUser) {
+                document.getElementById('profile-username').textContent = currentUser.username || 'N/A';
+                document.getElementById('profile-email').textContent = currentUser.email || 'N/A';
+                document.getElementById('profile-name').textContent = currentUser.name || 'N/A';
+                document.getElementById('profile-picture').src = currentUser.profilePic || "https://via.placeholder.com/120x120?text=No+Image";
+            } else {
+                document.getElementById('profile-username').textContent = 'N/A';
+                document.getElementById('profile-email').textContent = 'N/A';
+                document.getElementById('profile-name').textContent = 'N/A';
+                document.getElementById('profile-picture').src = "https://via.placeholder.com/120x120?text=No+Image";
+            }
+        }
+
+        // Show specific page
+        function showPage(pageId) {
+            document.querySelectorAll('.container').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            if (pageId === 'admin-dashboard') {
+                renderAdminBookings();
+            }
+            if (pageId === 'user-dashboard') {
+                renderUserBookings();
+            }
+            if (pageId === 'admin-destinations') {
+                renderRoutes();
+            }
+            if (pageId === 'user-profile') {
+                fillUserProfile();
+            }
+            if (pageId === 'admin-users') {
+                renderAdminUsers();
+            }
+            if (pageId === 'admin-tickets') {
+                renderAdminTickets();
+            }
+        }
+
+        // Render users in admin view
+        function renderAdminUsers() {
+            const table = document.getElementById('admin-users-table');
+            table.querySelectorAll('tr:not(:first-child)').forEach(row => row.remove());
+            users.forEach((u, idx) => {
+                const tr = document.createElement('tr');
+                if (u.editing) {
+                    tr.innerHTML = `
+                        <td>${u.id}</td>
+                        <td><input type="text" id="edit-user-name-${idx}" value="${u.name}" /></td>
+                        <td><input type="email" id="edit-user-email-${idx}" value="${u.email}" /></td>
+                        <td><input type="text" id="edit-user-username-${idx}" value="${u.username}" /></td>
+                        <td>${u.registrationDate}</td>
+                        <td>
+                            <button onclick="saveUserEdit(${idx})">Save</button>
+                            <button style="background:#f44336;" onclick="cancelUserEdit(${idx})">Cancel</button>
+                        </td>
+                    `;
+                } else {
+                    tr.innerHTML = `
+                        <td>${u.id}</td>
+                        <td>${u.name}</td>
+                        <td>${u.email}</td>
+                        <td>${u.username}</td>
+                        <td>${u.registrationDate}</td>
+                        <td>
+                            <button onclick="editUser(${idx})">Edit</button>
+                            <button style="background:#f44336;" onclick="deleteUser(${idx})">Delete</button>
+                        </td>
+                    `;
+                }
+                table.appendChild(tr);
+            });
+        }
+
+        function editUser(idx) {
+            users[idx].editing = true;
+            renderAdminUsers();
+        }
+
+        function saveUserEdit(idx) {
+            users[idx].name = document.getElementById(`edit-user-name-${idx}`).value;
+            users[idx].email = document.getElementById(`edit-user-email-${idx}`).value;
+            users[idx].username = document.getElementById(`edit-user-username-${idx}`).value;
+            users[idx].editing = false;
+            renderAdminUsers();
+        }
+
+        function cancelUserEdit(idx) {
+            users[idx].editing = false;
+            renderAdminUsers();
+        }
+
+        function deleteUser(idx) {
+            if (confirm("Are you sure you want to delete this user?")) {
+                users.splice(idx, 1);
+                renderAdminUsers();
+            }
+        }
+
+        // Render tickets in admin view
+        function renderAdminTickets() {
+            const table = document.getElementById('admin-tickets-table');
+            table.querySelectorAll('tr:not(:first-child)').forEach(row => row.remove());
+            bookings.forEach((b, idx) => {
+                if (b.editing) {
+                    tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${b.id}</td>
+                        <td><input type="text" id="edit-ticket-user-${idx}" value="${b.user || '-'}" /></td>
+                        <td><input type="text" id="edit-ticket-route-${idx}" value="${b.route}" /></td>
+                        <td>
+                            <select id="edit-ticket-seat-${idx}">
+                                <option value="General" ${b.seat === "General" ? "selected" : ""}>General</option>
+                                <option value="VIP" ${b.seat === "VIP" ? "selected" : ""}>VIP</option>
+                                <option value="VVIP" ${b.seat === "VVIP" ? "selected" : ""}>VVIP</option>
+                            </select>
+                        </td>
+                        <td><input type="text" id="edit-ticket-fare-${idx}" value="${b.fare}" /></td>
+                        <td>
+                            <select id="edit-ticket-status-${idx}">
+                                <option value="Active" ${b.status === "Active" ? "selected" : ""}>Active</option>
+                                <option value="Cancelled" ${b.status === "Cancelled" ? "selected" : ""}>Cancelled</option>
+                            </select>
+                        </td>
+                        <td>
+                            <button onclick="saveTicketEdit(${idx})">Save</button>
+                            <button style="background:#f44336;" onclick="cancelTicketEdit(${idx})">Cancel</button>
+                        </td>
+                    `;
+                    table.appendChild(tr);
+                } else {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${b.id}</td>
+                        <td>${b.user || '-'}</td>
+                        <td>${b.route}</td>
+                        <td>${b.seat}</td>
+                        <td>${b.fare}</td>
+                        <td>${b.status}</td>
+                        <td>
+                            <button onclick="editTicket(${idx})">Edit</button>
+                            <button style="background:#f44336;" onclick="cancelBooking(${b.id})">Cancel</button>
+                        </td>
+                    `;
+                    table.appendChild(tr);
+                }
+            });
+        }
+
+        function editTicket(idx) {
+            bookings[idx].editing = true;
+            renderAdminTickets();
+        }
+
+        function saveTicketEdit(idx) {
+            bookings[idx].user = document.getElementById(`edit-ticket-user-${idx}`).value;
+            bookings[idx].route = document.getElementById(`edit-ticket-route-${idx}`).value;
+            bookings[idx].seat = document.getElementById(`edit-ticket-seat-${idx}`).value;
+            bookings[idx].fare = document.getElementById(`edit-ticket-fare-${idx}`).value;
+            bookings[idx].status = document.getElementById(`edit-ticket-status-${idx}`).value;
+            bookings[idx].editing = false;
+            renderAdminTickets();
+        }
+
+        function cancelTicketEdit(idx) {
+            bookings[idx].editing = false;
+            renderAdminTickets();
+        }
+
+        // Update booking to include user info
+        function getBookingFromForm() {
+            const name = document.querySelector('#tickets input[type="text"]').value;
+            const email = document.querySelector('#tickets input[type="email"]').value;
+            const source = document.getElementById('source').value;
+            const destination = document.getElementById('destination').value;
+            const date = document.querySelector('#tickets input[type="date"]').value;
+            const travelClass = document.getElementById('travel-class').value;
+            const seatType = document.getElementById('seat-type').value;
+            const fare = document.getElementById('fare').value;
+            const user = currentUser ? currentUser.username : name;
+            const departure = "08:00 AM";
+            const arrival = "08:00 PM";
+            return {
+                id: Date.now(),
+                user,
+                route: `${source} → ${destination}`,
+                departure,
+                arrival,
+                fare: "GHS " + fare,
+                seat: seatType,
+                status: "Active"
+            };
+        }
+
+        // Book Ticket (send to admin)
+        function bookTicket(event) {
+            event.preventDefault();
+            const booking = getBookingFromForm();
+            bookings.push(booking);
+            alert("Ticket booked successfully!");
+            renderAdminBookings();
+            renderUserBookings();
+            renderAdminTickets();
+            showPage('user-dashboard');
+        }
+
+        // Render admin dashboard users and tickets
+        function renderAdminBookings() {
+            // Users table
+            renderAdminUsers();
+            // Tickets table
+            renderAdminTickets();
+        }
+
+        // Show page override to render admin views
+        function showPage(pageId) {
+            document.querySelectorAll('.container').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            if (pageId === 'admin-dashboard') {
+                renderAdminBookings();
+            }
+            if (pageId === 'user-dashboard') {
+                renderUserBookings();
+            }
+            if (pageId === 'admin-destinations') {
+                renderRoutes();
+            }
+            if (pageId === 'user-profile') {
+                fillUserProfile();
+            }
+            if (pageId === 'admin-users') {
+                renderAdminUsers();
+            }
+            if (pageId === 'admin-tickets') {
+                renderAdminTickets();
+            }
+        }
+
+        // Pricing and booking logic
+        document.getElementById('source').addEventListener('change', updateFare);
+        document.getElementById('destination').addEventListener('change', updateFare);
+        document.getElementById('travel-class').addEventListener('change', updateFare);
+
+        // Logout
+        function logout() {
+            showPage('login-page');
+            document.getElementById('nav').style.display = 'none';
+            document.getElementById('admin-nav').style.display = 'none';
+            document.getElementById('welcome-text').textContent = "Welcome to the Railway Portal";
+        }
+
+        // Initialize: Show login by default
+        window.onload = function() {
+            showPage('login-page');
+            document.getElementById('nav').style.display = 'none';
+            document.getElementById('admin-nav').style.display = 'none';
+        }
+
+        // Show payment fields based on method
+        document.addEventListener('DOMContentLoaded', function() {
+            showPage('login-page');
+            document.getElementById('nav').style.display = 'none';
+            document.getElementById('admin-nav').style.display = 'none';
+
+            // Payment method logic
+            const paymentMethod = document.getElementById('payment-method');
+            const paymentDetails = document.getElementById('payment-details');
+            if (paymentMethod) {
+                paymentMethod.addEventListener('change', function() {
+                    if (this.value === 'credit' || this.value === 'debit') {
+                        paymentDetails.innerHTML = `
+                            <label>Card Number</label>
+                            <input type="text" maxlength="16" pattern="\\d{16}" placeholder="Enter card number" required />
+                            <label>Expiry Date</label>
+                            <input type="month" required />
+                            <label>CVV</label>
+                            <input type="password" maxlength="3" pattern="\\d{3}" placeholder="CVV" required />
+                        `;
+                    } else if (this.value === 'upi') {
+                        paymentDetails.innerHTML = `
+                            <label>UPI ID</label>
+                            <input type="text" placeholder="yourname@bank" required />
+                        `;
+                    } else if (this.value === 'mobilemoney') {
+                        paymentDetails.innerHTML = `
+                            <label>Mobile Money Provider</label>
+                            <select required>
+                                <option value="">-- Select Provider --</option>
+                                <option value="MTN">MTN</option>
+                                <option value="Vodafone">Vodafone</option>
+                                <option value="AirtelTigo">AirtelTigo</option>
+                            </select>
+                            <label>Mobile Number</label>
+                            <input type="text" maxlength="10" pattern="\\d{10}" placeholder="Enter mobile number" required />
+                        `;
+                    } else {
+                        paymentDetails.innerHTML = '';
+                    }
+                });
+            }
+        });
+
+        // Route management logic
+        function renderRoutes() {
+            const table = document.getElementById('routes-table');
+            // Remove all rows except the header
+            table.querySelectorAll('tr:not(:first-child)').forEach(row => row.remove());
+            routes.forEach((route, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><span id="train-${idx}">${route.train}</span></td>
+                    <td><span id="source-${idx}">${route.source}</span></td>
+                    <td><span id="destination-${idx}">${route.destination}</span></td>
+                    <td><span id="departure-${idx}">${route.departure}</span></td>
+                    <td><span id="arrival-${idx}">${route.arrival}</span></td>
+                    <td><span id="fare-${idx}">GHS ${route.fare}</span></td>
+                    <td>
+                        <button onclick="editRoute(${idx})">Edit</button>
+                        <button style="background: #f44336;" onclick="deleteRoute(${idx})">Delete</button>
+                    </td>
+                `;
+                table.appendChild(tr);
+            });
+        }
+
+        function addRoute(event) {
+            event.preventDefault();
+            const train = document.getElementById('train-name').value;
+            const source = document.getElementById('route-source').value;
+            const destination = document.getElementById('route-destination').value;
+            const departure = document.getElementById('route-departure').value;
+            const arrival = document.getElementById('route-arrival').value;
+            const fare = document.getElementById('route-fare').value;
+            if (source === destination) {
+                alert("Source and destination cannot be the same.");
+                return;
+            }
+            routes.push({train, source, destination, departure, arrival, fare});
+            renderRoutes();
+            event.target.reset();
+        }
+
+        function deleteRoute(idx) {
+            if (confirm("Are you sure you want to delete this route?")) {
+                routes.splice(idx, 1);
+                renderRoutes();
+            }
+        }
+
+        function editRoute(idx) {
+            const route = routes[idx];
+            // Replace row with editable inputs
+            const table = document.getElementById('routes-table');
+            const row = table.rows[idx + 1]; // +1 for header row
+            row.innerHTML = `
+                <td><input type="text" id="edit-train" value="${route.train}" /></td>
+                <td>
+                    <select id="edit-source">
+                        <option value="Accra" ${route.source === "Accra" ? "selected" : ""}>Accra</option>
+                        <option value="Kumasi" ${route.source === "Kumasi" ? "selected" : ""}>Kumasi</option>
+                        <option value="Bolga" ${route.source === "Bolga" ? "selected" : ""}>Bolga</option>
+                        <option value="Tamale" ${route.source === "Tamale" ? "selected" : ""}>Tamale</option>
+                    </select>
+                </td>
+                <td>
+                    <select id="edit-destination">
+                        <option value="Accra" ${route.destination === "Accra" ? "selected" : ""}>Accra</option>
+                        <option value="Kumasi" ${route.destination === "Kumasi" ? "selected" : ""}>Kumasi</option>
+                        <option value="Bolga" ${route.destination === "Bolga" ? "selected" : ""}>Bolga</option>
+                        <option value="Tamale" ${route.destination === "Tamale" ? "selected" : ""}>Tamale</option>
+                    </select>
+                </td>
+                <td><input type="time" id="edit-departure" value="${route.departure}" /></td>
+                <td><input type="time" id="edit-arrival" value="${route.arrival}" /></td>
+                <td><input type="number" id="edit-fare" value="${route.fare}" min="0" /></td>
+                <td>
+                    <button onclick="saveRoute(${idx})">Save</button>
+                    <button style="background: #f44336;" onclick="renderRoutes()">Cancel</button>
+                </td>
+            `;
+        }
+
+        function saveRoute(idx) {
+            const train = document.getElementById('edit-train').value;
+            const source = document.getElementById('edit-source').value;
+            const destination = document.getElementById('edit-destination').value;
+            const departure = document.getElementById('edit-departure').value;
+            const arrival = document.getElementById('edit-arrival').value;
+            const fare = document.getElementById('edit-fare').value;
+            if (source === destination) {
+                alert("Source and destination cannot be the same.");
+                return;
+            }
+            routes[idx] = {train, source, destination, departure, arrival, fare};
+            renderRoutes();
+        }
+
+        // Render routes on page load and when switching to admin-destinations
+        document.addEventListener('DOMContentLoaded', function() {
+            renderRoutes();
+            showPage('login-page');
+            document.getElementById('nav').style.display = 'none';
+            document.getElementById('admin-nav').style.display = 'none';
+
+            // Payment method logic
+            const paymentMethod = document.getElementById('payment-method');
+            const paymentDetails = document.getElementById('payment-details');
+            if (paymentMethod) {
+                paymentMethod.addEventListener('change', function() {
+                    if (this.value === 'credit' || this.value === 'debit') {
+                        paymentDetails.innerHTML = `
+                            <label>Card Number</label>
+                            <input type="text" maxlength="16" pattern="\\d{16}" placeholder="Enter card number" required />
+                            <label>Expiry Date</label>
+                            <input type="month" required />
+                            <label>CVV</label>
+                            <input type="password" maxlength="3" pattern="\\d{3}" placeholder="CVV" required />
+                        `;
+                    } else if (this.value === 'upi') {
+                        paymentDetails.innerHTML = `
+                            <label>UPI ID</label>
+                            <input type="text" placeholder="yourname@bank" required />
+                        `;
+                    } else if (this.value === 'mobilemoney') {
+                        paymentDetails.innerHTML = `
+                            <label>Mobile Money Provider</label>
+                            <select required>
+                                <option value="">-- Select Provider --</option>
+                                <option value="MTN">MTN</option>
+                                <option value="Vodafone">Vodafone</option>
+                                <option value="AirtelTigo">AirtelTigo</option>
+                            </select>
+                            <label>Mobile Number</label>
+                            <input type="text" maxlength="10" pattern="\\d{10}" placeholder="Enter mobile number" required />
+                        `;
+                    } else {
+                        paymentDetails.innerHTML = '';
+                    }
+                });
+            }
+        });
+
+        // Add missing routes array for admin destinations
+        let routes = [
+            {train: "Accra Express", source: "Accra", destination: "Kumasi", departure: "07:00", arrival: "11:00", fare: 80},
+            {train: "Kumasi Star", source: "Kumasi", destination: "Bolga", departure: "09:00", arrival: "14:00", fare: 100},
+            {train: "Bolga Link", source: "Bolga", destination: "Tamale", departure: "13:00", arrival: "15:30", fare: 70},
+            {train: "Tamale Flyer", source: "Tamale", destination: "Accra", departure: "17:00", arrival: "23:00", fare: 110},
+            {train: "Kumasi Direct", source: "Kumasi", destination: "Tamale", departure: "06:30", arrival: "12:00", fare: 90},
+            {train: "Bolga Express", source: "Bolga", destination: "Accra", departure: "08:00", arrival: "16:00", fare: 120}
+        ];
+
+        // Add missing updateFare function
+        function updateFare() {
+            const source = document.getElementById('source').value;
+            const destination = document.getElementById('destination').value;
+            const travelClass = document.getElementById('travel-class').value;
+            const fareInput = document.getElementById('fare');
+            let fare = '';
+            if (source && destination && travelClass && source !== destination) {
+                const key = `${source}-${destination}`;
+                if (pricing[key] && pricing[key][travelClass]) {
+                    fare = pricing[key][travelClass];
+                }
+            }
+            fareInput.value = fare ? fare : '';
+        }
+
+        // Add missing renderUserBookings function
+        function renderUserBookings() {
+            const table = document.querySelector('#user-dashboard table');
+            table.querySelectorAll('tr:not(:first-child)').forEach(row => row.remove());
+            const userBookings = bookings.filter(b => b.user === (currentUser ? currentUser.username : ''));
+            userBookings.forEach(b => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${b.route}</td>
+                    <td>${b.departure}</td>
+                    <td>${b.arrival}</td>
+                    <td>${b.fare}</td>
+                    <td>${b.seat}</td>
+                    <td>${b.status}</td>
+                `;
+                table.appendChild(tr);
+            });
+        }
+
+        // Add missing cancelBooking function
+        function cancelBooking(id) {
+            const booking = bookings.find(b => b.id === id);
+            if (booking) {
+                if (confirm("Are you sure you want to cancel this ticket?")) {
+                    booking.status = "Cancelled";
+                    renderAdminTickets();
+                    renderUserBookings();
+                }
+            }
+        }
+
+        // Remove duplicate DOMContentLoaded event listener (keep only one)
+    </script>
+
+</body>
+</html>
